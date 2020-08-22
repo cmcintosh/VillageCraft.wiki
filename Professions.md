@@ -31,10 +31,18 @@ Marksmen are promoted from a level 3 Brawler using a Wooden Bow. Marksmen attack
 Marksmen can equip a bow and a quiver. Marksmen will use Normal, Ice, or Poison arrows. The player can also change which arrows the Marksman will use the ui controls.
 
 ### Cleric
+_A combat healer_
+
+Clerics can be promoted from a level 3 Herbalists with also a level 3 in Brawler by giving them a cleric's staff. Clerics heal wounded villagers or the player and provide buffs to them in combat.
 
 ### Druid
+_Druids are in tune with the natural world to a point where they can morph into beast forms_
+
+Druids are promoted from level 3 Brawlers, who also have at least Level 3 as a Lumberjack.  You can promote them by providing them with a Druid's tunic.  Which is a specially crafted leather shirt. Druids can transform during combat into a Bear, Spider, or Wolf and will gain strength, speed, or the ability to entangle enemies.
 
 ### Mage
+_A ranged caster unit that uses various spells to engage enemies._
+They can be upgraded from a brawler by giving them a wand.  They specialize in combat magic, either fire or ice an have a high mana bar.
 
 ### Warlock
 

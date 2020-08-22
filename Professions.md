@@ -34,17 +34,101 @@ The outpost liaison unlocks the _Village Job Board block_, this block will allow
 ### Mayor
 The top-level villager for the political track that unlocks the Village Zoning board block, this block allows you to set the priority for the village and will allow you to set the village to automatically expand and build supporting structures.  You can promote an outpost liaison to a Mayor with the _Zoning Guidelines book_. 
 
-## Bard, Drummer, Singer, Guitarist
+### Bard, Drummer, Singer, Guitarist
 The musicians in the mod provide bonuses to the moods of villagers within a range around the musician.  If you have all 4 roles then they will join together for an extra bonus.  They will roam around town, and play in the tavern or inn.
 
-## Barkeep/Barmaid
+### Barkeep/Barmaid
 The barkeep and barmaid staffs the tavern. They will provide boosts to villagers who visit and will encourage _mercenaries_ to visit, Mercenaries can be hired to stay in your village for a set period of time. You can promote a villager to a barmaid by giving a level 3 bard an _apron_, or a barkeep by giving the bard a _keg of mead_.
 
-## Innkeep
-The innkeeper allows you to set up an inn for your village, an Inn encourages travelers to visit your town.  You can recruit these travelers to join your village. You can can upgrade a barkeep or barmaid to an Innkeep by giving them a _Guest Bed_.
+### Innkeep
+The innkeeper allows you to set up an inn for your village, an Inn encourages travelers to visit your town.  You can recruit these travelers to join your village. You can upgrade a barkeep or barmaid to an Innkeep by giving them a _Guest Bed_.
 
-## Landlord
-The landlord unlocks the ability to earn emeralds from the residential structures in your village.  The Landlord can by assigned ownership of a structure right-clicking a Title. You can promote a innkeeper to a landlord by giving them a _Deed_.
+### Landlord
+The landlord unlocks the ability to earn emeralds from the residential structures in your village.  The Landlord can by assigned ownership of a structure right-clicking a Title. You can promote an innkeeper to a landlord by giving them a _Deed_.
+
+### Architect
+The architect allows you to create various architecture blocks, as well as blueprints that can be used to copy structures, once placed a blueprint turns into a work zone, which will allow a Builder to construct that building. You can upgrade an Architect from a worker by giving them an _Architect compass_
+
+### Builder
+The builder villager is used to craft custom building blocks, that have vastly higher durability and can be used to automate the construction of buildings using blueprints. A builder can be promoted from an Architect by giving the villager a _Builders Square_.
+
+### Teacher
+Teachers are used to helping boost the growth rate of villager children. Children who are buffed by a teacher have a likely hood of directly becoming a tier 2 professional villager. You can promote a level 3 worker to a teacher by giving the villager a _Golden Apple_.
+
+### Nurse
+Nurses are used to treating villages and ensure that they are less likely to die from injuries, they stay at the clinic in the village, but will also visit villagers in the evening at their homes. You can promote a level 3 worker to a nurse with a __thermomiter__.
+
+### Undertaker
+In the event that a villager is killed or dies, a tombstone will appear on the ground.  This tombstone will remain until removed by an undertaker.  Necromancers can use these to summon powerful skeletons and zombies in the form of the villager who was slain.  You can promote a level 3 worker to an undertaker by giving him a black cape.  You can use the _designator tool_ to designate an area as a graveyard.  Where the undertaker will take the remains too.  Other villagers will visit the graveyard from time to time and receive a happiness boost.
+
+### Guildmaster
+Guildmasters unlock the _Guild Hall_ block, this block will allow you to assign parties of combat villagers to go on quests for the village.  This could be to gather unique items from other villages, fight bosses in unique instances, or go to the End and nether on excursions.  The player can also get Guild quests to complete for similar rewards. You can promote a Veteran Librarian to a Guildmaster with the _Guild Crown_.
+
+### Geomancer
+Geomancers are a mixed profession they allow for the crafting of specialty golems as well as playing a part in restoring terrain after it has been mined.  They require reagents to restore mines.  You can upgrade a level 3 miner to a Geomancer with a _heart of the mountain_.
+
+## Crafting Professions
+Crafting professions can be used to create various items.  You can queue up items from the profession's workstation.  Some professions also provide other bonuses.
+
+### Potter
+The potter allows you to craft various clay-based items, these range from items that can be given to villagers and/or placed in structures to improve the structure quality. 
+
+### Mason
+A mason allows you to queue up various types of brick blocks that can be used for building.
+
+### Cook
+Cooks are used to creating various foods from produce and meat. You can upgrade a level 3 worker to a Cook by giving the villager a _Pot_. 
+
+### Brewmaster
+The brewmaster is used for crafting various drinks and potions that can be used by the player or by villagers.  They additionally play an important part in supplying the tavern with ale. You can upgrade a level 3 cook, with a _Keg_.
+
+### Veteran Librarian
+Librarians will allow the crafting of various scrolls and books used by other villagers like Mages and Warlocks.  They will be an upgraded version of the vanilla librarian.  You can promote a level 3 Teacher or a level 3 vanilla Librarian to a veteran librarian using the _Codex Lexicanum_
+
+### Enchanter
+Enchanters unlock the ability to increase the number of enchantments on a weapon or disenchant a weapon/item to get back reagents. You can promote a level 3 Veteran librarian by giving him a _Curse of Binding_ book. Additionally, if you have the More enchantments mod, the enchanter will make use of them or other enchantments as a part of other mods.
+
+### Carpenter
+Carpenters can be used to craft various wooden based tools and blocks.  Higher-level carpenters can craft wooden items that can also be enchanted to provide buffs or debuffs to those close to the block. You can upgrade a level 3 lumberjack with a _Handsaw_.
+
+### Veteran Blacksmith
+Blacksmiths can be used to craft various metal-based tools, blocks, and objects. Higher-level carpenters can craft metal blocks that come with buffs/debuffs to those close to them. You can upgrade a level 3 miner to a Blacksmith with an _Anvil Hammer_. Aside from crafting the veteran blacksmith can be assigned to heal Iron Golems.
+
+### Engineer
+Engineers allow crafting of various rail cart-related items, and higher tier blocks with extreme durability. You can promote the Veteran Blacksmith using the _Engineers Hat_
+
+### Redstone Engineer
+Redstone engineers provide various crafting recipes for Redstone related items. You can promote a level three Veteran blacksmith to a Redstone engineer with a __Redstone Helmet__.
+
+### Leather Worker
+Leatherworkers are used to craft various leather-based equipment and items. Higher-level leatherworkers can create items that come with buffs/debuffs.  You can upgrade a level 3 butcher to a leatherworker with a _tanners bucket_.
+
+### Butcher
+Butchers are used to harvesting domesticated animals and turn them into various raw products.  You can upgrade a level 3 Sheppard to a butcher with a _Butchers Knife_.  You can designate the number of animals to harvest at the workstation.
+
+## Gatherer Professions 
+
+### Veteran Farmer
+An upgraded version of the vanilla farmer can grow any seed tagged as a seed in Minecraft. This includes seeds from other mods. These crops are then stored in the village warehouse to be used by the cook. You can upgrade a Vanilla Farmer or a level 3 Worker to a Veteran farmer by giving them an _Iron Hoe_. You can set the areas to create farms, and the type of crops to grow using the _Task Designator tool_. 
+
+### Lumberjack
+The lumberjack is a villager who will grow, and harvest trees for the village.  They can be promoted from a level 3 worker with an _Iron Axe_. You can set the area to plant and harvest trees using the _Task Designator tool_.  
+
+### Miner
+The miner is a villager who will harvest various ores and stones for the village. They can be promoted from a level 3 worker with an _Iron Pickaxe_. Miners will harvest any ore tagged as an ore. Additionally, they can be used to dig areas out, as well as make tunnels using the _Task Designator tool_. 
+
+### Shepherd
+Shepherds are used to raising various domesticated animals. They can be promoted from a level 3 worker with an _Iron Sheer_.  Additionally, setting areas for the animals to be raised using the _Task Designator tool_.
+
+### Trapper
+Trappers are used to setting traps to capture wild animals for harvesting or domestication. They can be promoted from a level 3 worker with an _Iron Cage_. You can designate the area to trap with the using the _Task Designator tool_.
+
+### Herbalist
+Herbalists are used to gathering various rare plants to be used for potions by the alchemist. They can be promoted from a level 3 Veteran Farmer with a  _Mushroom_. You can use the _Task Designator Tool_ to set areas for the herbalists to gather supplies.
+
+### Bee Keeper
+BeeKeepers allow leveraging the vanilla bees, and bees from other mods like Forestry / More bees will be supported in the future. Products from the beekeeper can be used by the brewmaster for ales, and the wax can be used in various recipes by the alchemist. Level 3 farmers can be promoted with the _Bee keeper_ suit. The _Task Designator Tool_ can be used to set areas for beehives to be kept.  Additionally, bees that spawn from hives maintained by the beekeeper are trained and can be set to pollinate farms and trees for growth bonuses.
+
 
 ## Fighter Professions
 
@@ -102,5 +186,11 @@ Knights, after promotion from Footmen, use the Diamond as their own shield and a
 ### Ranger
 _A veteran ranged combat unit that shoots foes with arrows_
 
-Rangers are promoted from a level 3 Marksman using an _Iron Bow_. Like Marksmen, Rangers are a ranged unit. Rangers can use more advanced arrows with various enchantments on them and will enchant normal arrows without additional crafters. The player can also change which arrows the Ranger will use the ui controls.
+Rangers are promoted from a level 3 Marksman using an _Iron Bow_. Like Marksmen, Rangers are a ranged unit. Rangers can use more advanced arrows with various enchantments on them and will enchant normal arrows without additional crafters. The player can also change which arrows the Ranger will use the UI controls.
+
+### Rogue
+Rogues are used as stealth combat units, you can upgrade a brawler to a rogue using the _Poisoned Dagger_.
+
+### Captain of the guard
+Top tier combat unit can be upgraded from any tier 3, tier 3 combat profession with a _Captain's Helmet_ unlocks the ability to create parties with villagers for quests or to follow the player. Allows commanding of troops by purchasing the _Military flare_
 

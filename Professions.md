@@ -19,8 +19,16 @@ It is advised to leave 2 villagers as workers because if they are promoted to so
 The brawler patrols the town, attack nearby enemies and have combat-related abilities. They will automatically defend your town or you can send them off on a mission of your choice. They can't haul items, mine, or build. There are different combat roles among these brawlers, as listed below.
 
 ### Footman
+_The Footman is a melee fighter. A good choice for the backbone of your town's defense._
+Footmen are promoted from Brawlers using an Iron Sword and can be further advanced to a Knight and eventually a Captain of the Guard.
+Footmen can use either of the two kinds of melee weapons: one-handed weapons and a shield, or two-handed weapons. They will pick up the best available weapon they can reach. Footman will use Iron and Steel weapons and armor.
 
 ### Marksman
+_A ranged combat unit that shoots foes with arrows_
+
+Marksmen are promoted from a level 3 Brawler using a Wooden Bow. Marksmen attack enemies from a distance with their bow.
+
+Marksmen can equip a bow and a quiver. Marksmen will use Normal, Ice, or Poison arrows. The player can also change which arrows the Marksman will use the ui controls.
 
 ### Cleric
 
@@ -35,6 +43,14 @@ The brawler patrols the town, attack nearby enemies and have combat-related abil
 ### Sapper
 
 ### Knight
+_A defensive combatant focused on protecting allies from harm._
+
+Knights are promoted from Footmen using a Diamond Shield, Knights gain the ability to aggro close enemies once they are level 2 and far enemies once they are level 6, making the Knight the target of their enemies leaving your other villagers with breathing space. They can also buff their nearby Fighters once a higher level.
+
+Knights, after promotion from Footmen, use the Diamond as their own shield and also get their own armor up to Netherite. They can also only use one-handed weapons and a shield up to Netherite. They cannot use two-handed weapons.
 
 ### Ranger
+_A veteran ranged combat unit that shoots foes with arrows_
+
+Rangers are promoted from a level 3 Marksman using an Iron Bow. Like Marksmen, Rangers are a ranged unit. Rangers can use more advanced arrows with various enchantments on them and will enchant normal arrows without additional crafters. The player can also change which arrows the Ranger will use the ui controls.
 

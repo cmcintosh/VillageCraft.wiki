@@ -52,9 +52,12 @@ A warlock can be promoted from a level three undertaker with also level 3 in bra
 ### Hunter
 _A Ranged combat unit that utilizes pets for combat._
 
-Hunters can be promoted from a level 3 brawler who also has level 3 in trapping, this can be done by giving the hunter a leash.  Hunters can tame wild animals or animals trapped by the trapper in order to have an assistant during combat.
+Hunters can be promoted from a level 3 brawler who also has level 3 in trapping, this can be done by giving the hunter a _leash_.  Hunters can tame wild animals or animals trapped by the trapper in order to have an assistant during combat.
 
 ### Sapper
+_An explosives expert that is useful in combat or for clearing large areas with the use of his sticks of TNT._
+
+Sappers can be promoted from a Level 3 Pyrotechnic, who is also a level 3 brawler. You can promote them by giving them a _stick of TNT_.
 
 ### Knight
 _A defensive combatant focused on protecting allies from harm._

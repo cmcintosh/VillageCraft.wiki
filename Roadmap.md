@@ -12,6 +12,19 @@
 
 ---
 
+## Definition of Done
+
+For each feature/system in this roadmap, the following criteria must be met before it is considered complete:
+
+1. **Branch Created**: Feature work exists in a dedicated Git branch named `feature/<phase>-<description>`
+2. **Tests Defined**: Unit/integration tests exist for the feature and all tests pass
+3. **Error-Free Code**: Mod compiles without errors and loads successfully in a Minecraft client
+4. **Assets Complete**: All required graphical textures, models, sounds, and localization files included
+5. **Documentation**: Code is documented with JavaDoc; user-facing features have in-game tooltips/book entries
+6. **GitHub Integration**: Branch pushed to origin, Pull Request created with clear description of changes
+
+---
+
 ## 1. Executive Summary
 
 ### 1.1 Mod Overview

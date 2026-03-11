@@ -1,740 +1,514 @@
-# VillageCraft Mod - Product Requirements Document
+# VillageCraft - Product Requirements Document (PRD)
+**Option A: Full Vision**
 
-## Document Information
-
-| Field | Value |
-|-------|-------|
-| **Project** | VillageCraft |
-| **Version** | 2.0 (Rewrite) |
-| **Target Platform** | Minecraft 1.20.1 (Neoforge) |
-| **Document Status** | Draft |
-| **Last Updated** | 2026-03-11 |
+**Version:** 1.0
+**Date:** March 11, 2026
+**Author:** Spock (CTO, Wembassy)
+**Target:** Minecraft Forge 1.20.1+
 
 ---
 
-## Definition of Done
+## Executive Summary
 
-For each feature/system in this roadmap, the following criteria must be met before it is considered complete:
+### Goal
+Create a deep, autonomous village simulation mod for Minecraft that transforms passive villages into dynamic societies with player-driven reputation systems, technology progression, production automation, diplomatic relationships, and emergent gameplay including potential decline into banditry.
 
-1. **Branch Created**: Feature work exists in a dedicated Git branch named `feature/<phase>-<description>`
-2. **Tests Defined**: Unit/integration tests exist for the feature and all tests pass
-3. **Error-Free Code**: Mod compiles without errors and loads successfully in a Minecraft client
-4. **Assets Complete**: All required graphical textures, models, sounds, and localization files included
-5. **Documentation**: Code is documented with JavaDoc; user-facing features have in-game tooltips/book entries
-6. **GitHub Integration**: Branch pushed to origin, Pull Request created with clear description of changes
+### Current State
+VillageCraft is 25% complete with scaffolding (40+ professions, blocks, items) but no core gameplay loop. Critical bugs block playability: AI goals are empty, data persistence is broken.
 
----
-
-## 1. Executive Summary
-
-### 1.1 Mod Overview
-VillageCraft transforms Minecraft villages from static trading posts into dynamic simulation systems where villages grow, evolve, and interact based on resource availability, player reputation, and technological advancement.
-
-### 1.2 Design Philosophy
-- **Depth over Breadth**: Fewer, deeper systems vs. many shallow features
-- **Player Agency**: Systems respond to player choices without requiring constant micromanagement
-- **Emergent Stories**: Interconnected systems create unique situations per world
-- **Multiplayer-First**: All systems designed for server environments
-
-### 1.3 Success Criteria
-- Player can observe meaningful village progression over 10+ hours
-- Interconnected systems create non-obvious strategic decisions
-- Performance remains stable with 5+ villages loaded simultaneously
+### Scope
+**Timeline:** 6-9 months (part-time development)
+**Effort:** High (major mod release)
 
 ---
 
-## 2. Core Systems Architecture
+## Definition of Done (DoD)
 
-### 2.1 System Dependency Graph
+**For each feature in this PRD, "done" means:**
 
+| Requirement | Description |
+|-------------|-------------|
+| **1. Branch Created** | Feature branch exists: `feature/<feature-name>` (e.g., `feature/ai-goals`, `feature/reputation-system`) |
+| **2. Tests Defined** | Unit tests and integration tests exist for the feature. All tests pass. Coverage target: 70%+ for new code |
+| **3. Error-Free Code** | No compilation errors. No runtime exceptions. Mod loads and runs without issues |
+| **4. Assets Complete** | All required graphical assets (textures, models) and sound assets (if applicable) are included and properly referenced |
+| **5. Documentation Complete** | Feature documented: code comments, JavaDoc, in-game tooltips, and/or wiki update |
+| **6. GitHub Workflow** | Branch pushed to GitHub. PR created with description, linked to related issues. PR passes review |
+
+**Additional Requirements:**
+- Code follows existing project style and conventions
+- Feature works in both single-player and multiplayer (if applicable)
+- No breaking changes to existing features (backward compatible)
+- Performance acceptable (no FPS drops >10% during feature use)
+
+**Definition of Done Checklist Template:**
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                    TECHNOLOGY TREE                          │
-│         (System 2 - Central Progression Hub)                │
-└──────────────────┬──────────────────┬───────────────────────┘
-                   │                  │
-         ┌─────────▼─────────┐       ▼
-         │  REPUTATION       │  ┌──────────────────┐
-         │  + ENHANCED ITEMS │  │  AUTOMATION      │
-         │  (System 1)       │  │  LOOPS           │
-         └─────────┬─────────┘  │  (System 3)      │
-                   │            └────────┬─────────┘
-                   │                     │
-         ┌─────────▼─────────┐       ┌──▼──────────┐
-         │  QUEST/MISSION    │       │  VILLAGE    │
-         │  SYSTEM           │       │  LIFECYCLE  │
-         │  (System 4)       │       │  (System 6) │
-         └───────────────────┘       └──────┬──────┘
-                                          │
-                              ┌───────────▼───────────┐
-                              │  NPC VILLAGES +        │
-                              │  INTER-VILLAGE         │
-                              │  POLITICS              │
-                              │  (System 5)            │
-                              └────────────────────────┘
-```
-
-### 2.2 Data Flow Overview
-
-All systems operate on **Village Data** - a persistent per-village registry storing:
-- Reputation tiers (per player UUID)
-- Technology unlocked flags
-- Resource stockpiles
-- Happiness metrics
-- Active quest state
-- Diplomatic relations
-
----
-
-## 3. System Specifications
-
-### System 1: Player-to-Village Reputation + Enhanced Items
-
-#### Goal
-Create faction-like reputation system where player standing unlocks tiered rewards and NPC behavior changes.
-
-#### Inputs & Outputs
-
-| Input | Type | Source |
-|-------|------|--------|
-| reputation_change | float | Quest completion, trade volume, gifts, attacks |
-| player_uuid | UUID | Minecraft player entity |
-| village_id | String | Village registry identifier |
-| villager_experience | int | Vanilla trade XP |
-
-| Output | Type | Trigger |
-|--------|------|---------|
-| reputation_tier | Enum (Hostile/Neutral/Trusted/Respected/Revered) | Threshold crossing |
-| trade_pool_unlock | List<Item> | Tier achievement |
-| villager_behavior | Enum | Active tier check |
-
-#### Acceptance Criteria
-
-- [ ] Each village tracks independent reputation per player
-- [ ] 5 reputation tiers with distinct UI indicators
-- [ ] Tiers gate specific trade pools (Hostile = no trade, Revered = masterworks)
-- [ ] Enhanced items require both reputation tier AND villager experience level
-- [ ] Reputation decays over time if no positive interactions (prevents one-time grind)
-- [ ] Cross-village reputation impacts (attacking one village affects nearby villages)
-
-#### Dependencies
-- **Requires**: Quest System (reputation gains from missions)
-- **Required By**: Technology Tree (some research requires reputation)
-- **Required By**: Inter-Village Politics (reputation affects diplomacy)
-
-#### Technical Notes
-
-**Data Storage**:
-```java
-// Capability attached to Village Data
-public interface IVillageReputation {
-    float getReputation(UUID playerId);
-    void modifyReputation(UUID playerId, float delta, ReputationSource source);
-    ReputationTier getTier(UUID playerId);
-    Map<UUID, ReputationHistory> getHistory();
-}
-```
-
-**Trade Pool Injection**:
-- Override `VillagerTradesEvent` to filter offers based on reputation
-- DeferredRegister for custom trade types (CraftedToOrderTrade)
-
----
-
-### System 2: Technology/Research System
-
-#### Goal
-Provide long-term progression anchor through branching technology tree that unlocks content across all other systems.
-
-#### Inputs & Outputs
-
-| Input | Type | Source |
-|-------|------|--------|
-| research_points | int | Scribe/Librarian villager output, quest rewards |
-| prerequisite_tech | Set<String> | Tech tree definition |
-| village_resources | Map<Resource, int> | Village stockpiles |
-
-| Output | Type | Trigger |
-|--------|------|---------|
-| tech_unlocked | boolean | Points + prerequisites met |
-| unlocked_recipes | List<Recipe> | Tech flag active |
-| unlocked_buildings | List<Block> | Tech flag active |
-| village_buffs | List<StatusEffect> | Passive with active tech |
-
-#### Acceptance Criteria
-
-- [ ] Tech tree with 4 primary branches: Agriculture, Industry, Commerce, Warfare
-- [ ] Each branch has 5 tiers, tiers have prerequisites
-- [ ] Research table GUI with drag-drop UI for resource contribution
-- [ ] Tech unlocks persist per-village (not player-bound)
-- [ ] Visual tech tree browser (like Thaumonomicon but simpler)
-- [ ] Research speed affected by number of research-specialized villagers
-- [ ] Some techs require minimum village population
-
-#### Dependencies
-- **Requires**: Village Lifecycle (population gates research)
-- **Required By**: Reputation + Items (enhanced items need tech)
-- **Required By**: Automation Loops (processing tiers need tech)
-
-#### Technical Notes
-
-**Research Table Block**:
-- Container with 6 input slots (research materials)
-- Progress bar updated server-side every tick
-- Particle effects when research completes
-
-**Tech Tree JSON**:
-```json
-{
-  "agriculture_irrigation": {
-    "display_name": "Irrigation Systems",
-    "branch": "agriculture",
-    "tier": 2,
-    "requires": ["agriculture_basic_farming"],
-    "cost_research": 500,
-    "cost_resources": {"minecraft:water_bucket": 10, "minecraft:brick": 32},
-    "unlocks": ["villagecraft:irrigation_channel", "villagecraft:water_wheel"],
-    "effects": {"crop_growth": 1.25}
-  }
-}
+[ ] Branch: feature/<feature-name> created from master
+[ ] Tests: Unit tests written and passing
+[ ] Code: Compiles without errors, runs without crashes
+[ ] Assets: Textures/models/audio included
+[ ] Docs: Code commented, feature documented
+[ ] GitHub: Branch pushed, PR created
+[ ] Review: PR approved and ready to merge
 ```
 
 ---
 
-### System 3: Automation Loops & Crafting Chains
+## 1. GOAL
 
-#### Goal
-Enable player-defined production chains where villagers process materials through multi-step workflows.
+**One Sentence:**
+Transform Minecraft villages from static trade posts into living, autonomous societies where players can become mayors, traders, or raiders across interconnected villages with technology progression, economic simulation, and emergent social dynamics.
 
-#### Inputs & Outputs
+---
 
-| Input | Type | Source |
-|-------|------|--------|
-| work_order | JSON | Player GUI interaction |
-| input_materials | ItemStack[] | Chest/hopper input |
-| villager_assignments | Map<Profession, int> | Village worker pool |
+## 2. INPUTS & OUTPUTS
 
-| Output | Type | Trigger |
-|--------|------|---------|
-| output_items | ItemStack[] | Chain completion |
-| process_progress | float (0-1) | Tick update per station |
-| completion_event | Event | Final step finished |
+### 2.1 Player Inputs
 
-#### Acceptance Criteria
+| Input Type | Format | Description |
+|------------|--------|-------------|
+| **Reputation Actions** | Integer delta | Trading (+rep), quests (+rep), stealing (-rep), attacking (-rep) |
+| **Village Commands** | Right-click GUI | Assign professions, set work zones, declare policies |
+| **Research Selection** | Tech tree UI | Choose research from unlocked branches |
+| **Diplomatic Actions** | Embassy UI | Trade agreements, alliances, declarations of war |
+| **Mission Progress** | Delivery/Build events | Complete objectives to advance tiers |
+| **Resource Supply** | Inventory transfer | Feed villagers, supply buildings, trade goods |
 
-- [ ] "Work Order" GUI accessible from Village Center block
-- [ ] Player defines input → Recipe → Output chain (up to 5 steps)
-- [ ] Chains auto-assign available villagers by profession
-- [ ] Each step has processing time (affected by villager tier)
-- [ ] Items move between stations via "Courier" villagers (abstracted, not physical)
-- [ ] Failed chains (missing materials) pause and notify player
-- [ ] Visualization: Work order status viewable on Village Center screen
+### 2.2 Configuration Inputs
 
-#### Dependencies
-- **Requires**: Technology Tree (automation tiers unlock chain length/speed)
-- **Required By**: Village Lifecycle (production affects growth)
+| Config | Default | Purpose |
+|--------|---------|---------|
+| `villageTickRate` | 20 ticks | How often village AI updates |
+| `reputationDecay` | 0.1/day | Passive reputation loss for inactivity |
+| `hungerRate` | 10/day | Food consumption per villager |
+| `growthThreshold` | 100% | Food surplus needed for new villagers |
+| `maxVillages` | 50 | Per-world village limit |
+| `npcVillageChance` | 30% | Chance of autonomous village spawn |
 
-#### Technical Notes
+### 2.3 Data Outputs
 
-**No Physical Item Transport**:
-- Items teleport between stations (performance)
-- "Courier" villager rendered walking between buildings (visual only)
-- If courier path obstructed: timeout, retry, notification
+| Output | Format | Storage |
+|--------|--------|---------|
+| **World Data** | SQLite | `world/data/villagecraft.db` |
+| **Player Reputation** | JSON/NBT | Player data compound |
+| **Village State** | Binary blob | WorldSavedData + per-chunk |
+| **Quest Progress** | JSON | Server-side tracking |
+| **Tech Tree** | JSON | World-level persistence |
 
-**Work Order Definition**:
-```java
-public class WorkOrder {
-    UUID orderId;
-    ResourceLocation villageId;
-    List<ProductionStep> steps;
-    int priority; // Player can prioritize orders
-    
-    public static class ProductionStep {
-        ResourceLocation professionRequired;
-        Recipe recipe;
-        int villagerCount; // Parallel processing
-        int baseProcessTime; // Ticks
-    }
-}
+### 2.4 Player-Facing Outputs
+
+| Output | Format | Display |
+|--------|--------|---------|
+| **Reputation UI** | Screen overlay | Bar with tier name + progress |
+| **Village Info** | GUI Panel | Population, needs, production rates |
+| **Research Progress** | Tech tree | Locked/available/completed nodes |
+| **Mission Tracker** | Quest log | Current objectives + rewards |
+| **Diplomacy Map** | World map | Village locations + relationships |
+| **Happiness Particles** | Visual FX | Icons above villagers (sleep, food, social) |
+
+---
+
+## 3. ACCEPTANCE CRITERIA
+
+### 3.1 Release Criteria (Must Pass)
+
+| ID | Criteria | Measurement |
+|----|----------|-------------|
+| AC-01 | AI Villagers perform tasks | 90%+ of villagers actively working within 5 minutes of assignment |
+| AC-02 | Progress persists across saves | All village data loads correctly, 0% loss on world reload |
+| AC-03 | Profession progression functional | Player can upgrade 5+ villagers through full chains (Worker->Tier 2->Tier 3) |
+| AC-04 | Basic economy functional | Resources flow from gatherers->crafters->finished goods |
+| AC-05 | Reputation system responsive | Player actions reflect in reputation within 1 action (no delay) |
+| AC-06 | Tech research complete cycle | Player can queue, fund, and complete a research project |
+| AC-07 | Autonomous NPC villages spawn | 3+ autonomous villages generate in fresh world |
+| AC-08 | Inter-village trade functional | Resources move between allied villages |
+| AC-09 | Mission system progression | Player completes Hub 1->2, unlocks appropriate content |
+| AC-10 | Bandit conversion working | At least one village converts to bandits and behaves hostilely |
+
+### 3.2 Quality Criteria (Should Pass)
+
+| ID | Criteria | Target |
+|----|----------|--------|
+| QC-01 | No crashes in 8-hour play session | <1 crash per player-week |
+| QC-02 | Performance with full village | 60 FPS with 50 villagers active |
+| QC-03 | Balance progression | First Hub takes 2-4 hours of gameplay |
+| QC-04 | Documentation | All features documented in in-game book |
+| QC-05 | Multiplayer sync | Reputation/states sync across clients (within 5 seconds) |
+
+---
+
+## 4. FEATURE 1: PLAYER-TO-VILLAGE REPUTATION
+
+### 4.1 Description
+A dynamic reputation system creating meaningful relationship depth between player and village.
+
+### 4.2 Reputation Tiers
+
+| Tier | Range | Effects |
+|------|-------|---------|
+| **Hostile** | -100 to -50 | Guards attack on sight, no trading, raiders summoned |
+| **Unfriendly** | -50 to -25 | Trades cost 50% more, no quests, wary guards |
+| **Neutral** | -25 to +25 | Basic trades, standard prices |
+| **Friendly** | +25 to +50 | Better trades (-20%), quest access, lodgings |
+| **Honored** | +50 to +100 | Enhanced items unlocked, housing available, tax discount |
+| **Exalted** | +100+ | Unique items, Mayor title eligibility, custom buildings |
+
+### 4.3 Reputation Modifiers
+
+| Action | Delta | Frequency |
+|--------|-------|-----------|
+| Successful trade | +1 to +5 | Per trade |
+| Complete quest | +10 to +25 | Per quest |
+| Defend village | +25 | Per raid repelled |
+| Steal from chest | -10 | Per incident |
+| Kill villager | -50 | Per villager |
+| Attack village | -100 | One-time |
+| Fail quest | -5 | Per failure |
+
+### 4.4 Enhanced Items System
+
+| Item Type | Minimum Rep | Tier |
+|-----------|-------------|------|
+| Masterwork Tools | Friendly | Iron/Diamond with +20% efficiency |
+| Enchanted Armor | Honored | Pre-enchanted Protection II+ |
+| Unique Blocks | Honored | Chiseled variants, stained glass patterns |
+| Legendary Weapons | Exalted | Named items with custom lore |
+| Building Schematics | Exalted | Large structures (castle parts) |
+
+### 4.5 Acceptance Criteria
+
+| ID | Criteria |
+|----|----------|
+| REP-01 | Reputation changes reflect within 1 second of action |
+| REP-02 | UI displays current tier with progress bar to next tier |
+| REP-03 | Items above current tier are hidden in trade GUI |
+| REP-04 | Enhanced items show custom lore indicating they're "blessed" by village |
+| REP-05 | Hostile reputation causes guards to aggro on sight |
+
+---
+
+## 5. FEATURE 2: TECHNOLOGY/RESEARCH SYSTEM
+
+### 5.1 Description
+A technology tree unlocking new professions, buildings, and capabilities through research investment.
+
+### 5.2 Tech Branches
+
+| Branch | Focus | Unlock Examples |
+|--------|-------|-----------------|
+| **Agriculture** | Farming efficiency | Beekeeping, irrigation, fertilizer |
+| **Architecture** | Building capabilities | Multi-story, decorative materials, blueprints |
+| **Military** | Combat superiority | Siege weapons, fortifications, advanced armor |
+| **Industry** | Production automation | Conveyor belts, power systems, factories |
+| **Arcane** | Magic integration | Enchantment boosting, golem creation, portals |
+
+### 5.3 Research Mechanics
+
+To Research:
+1. Have Research Bench (crafted by Architect)
+2. Assign Librarian/Learned professions
+3. Provide resources (Paper, Books, Emeralds)
+4. Wait time (configurable: minutes to hours)
+5. Optional: boost speed with player interaction
+
+### 5.4 Research Points Generation
+
+| Source | Points/Tick | Notes |
+|--------|-------------|-------|
+| Basic Librarian | 0.1 | Standard researcher |
+| Veteran Librarian | 0.3 | Faster research |
+| Scholar (new profession) | 0.5 | Post-update profession |
+| Enchanted Books | +50 | Consumable boost |
+| Ancient Tomes | +200 | Rare consumable |
+
+### 5.5 Acceptance Criteria
+
+| ID | Criteria |
+|----|----------|
+| RES-01 | Research bench has GUI showing available/locked/completed tech |
+| RES-02 | Research progress persists across saves |
+| RES-03 | Completed tech unlocks appropriate content (recipes, professions) |
+| RES-04 | Research speed scales with researcher quality (Librarian -> Scholar) |
+| RES-05 | Branch prerequisites enforced (can't skip Irrigation for Beekeeping) |
+
+---
+
+## 6. FEATURE 3: AUTOMATION LOOPS & CRAFTING CHAINS
+
+### 6.1 Description
+Deep production chains requiring multiple professions to complete complex goods.
+
+### 6.2 Production Chain Example
+
+Steel Tool Production:
+1. Miner -> Iron Ore
+2. Miner -> Coal
+3. Blast Furnace -> Steel Ingot
+4. Blacksmith -> Rough Tool Head  
+5. Enchanter -> Enchanted Tool Head
+6. Carpenter -> Tool Handle (Wood + Leather)
+7. Blacksmith -> Masterwork Steel Pickaxe
+
+**Quality Tiers:**
+| Tier | Quality | Requirements |
+|------|---------|--------------|
+| Rough | 80% durability | Any blacksmith |
+| Standard | 100% durability | Level 2+ blacksmith |
+| Good | 120% durability | Level 3+ blacksmith, quality materials |
+| Masterwork | 150% durability | Level 4+, rare materials, enchanter blessing |
+| Legendary | 200% durability + bonus | Exalted reputation, quest reward, unique |
+
+### 6.3 Acceptance Criteria
+
+| ID | Criteria |
+|----|----------|
+| CHAIN-01 | 5-step production chain completes without player intervention |
+| CHAIN-02 | Transport system moves items from A to B (100% reliability) |
+| CHAIN-03 | Hauler AI doesn't get stuck on simple obstacles (95%+ success) |
+| CHAIN-04 | Quality tier visibly affects item stats and durability |
+| CHAIN-05 | Bottlenecks identified and shown in Village Manager GUI |
+
+---
+
+## 7. FEATURE 4: MISSION SYSTEM
+
+### 7.1 Description
+Tiered objectives guiding player progression, unlocking content through completion.
+
+### 7.2 Hub Structure
+
+**Hub 1: Foundation (Tutorial)**
+| Mission | Objective | Reward |
+|---------|-----------|--------|
+| First Steps | Spawn Village, talk to Mayor | Tool set, starter house |
+| Gatherer | Collect 64 wood, 64 stone | Hauler assignment |
+| First Profession | Upgrade Worker to Farmer | Farm plot, seeds |
+| Shelter | Build 5 houses | New villagers spawn |
+| Storage | Build Warehouse | Storage system tutorial |
+| Trade | Complete 10 trades | Merchant unlocked |
+
+### 7.3 Acceptance Criteria
+
+| ID | Criteria |
+|----|----------|
+| MISSION-01 | Hub 1 completable in 2-4 hours by new player |
+| MISSION-02 | Objectives show progress counters (X/Y format) |
+| MISSION-03 | Rewards unlock appropriately (no premature access) |
+| MISSION-04 | Side quests generate daily with variety |
+| MISSION-05 | Mission log persists across sessions |
+
+---
+
+## 8. FEATURE 5: AUTONOMOUS NPC VILLAGES
+
+### 8.1 Description
+Villages that operate independently of player as autonomous agents with their own priorities.
+
+### 8.2 Inter-Village Reputation
+
+**Reputation Range:** -100 to +100
+
+| Range | Relationship | Effects |
+|-------|--------------|---------|
+| +80 to +100 | Allied | Free trade, military support, shared tech |
+| +50 to +80 | Friendly | Trade bonuses, cooperative projects |
+| +30 to +50 | Cordial | Standard trade, neutral stance |
+| -30 to +30 | Neutral | Limited interaction |
+| -50 to -30 | Rival | Trade tariffs, border disputes |
+| -80 to -50 | Hostile | Embargo, sporadic raids |
+| -100 to -80 | War | Open warfare, sieges, destruction |
+
+### 8.3 Acceptance Criteria
+
+| ID | Criteria |
+|----|----------|
+| NPC-01 | At least 5 autonomous villages spawn in 5000x5000 block test world |
+| NPC-02 | Villages grow without player intervention (buildings + population) |
+| NPC-03 | Inter-village trade occurs autonomously (verifiable in logs) |
+| NPC-04 | War can break out between NPC villages (player observes conflict) |
+| NPC-05 | Diplomatic UI allows player to negotiate with NPC leaders |
+| NPC-06 | Villages respond to resource scarcity (e.g., food shortage -> unrest) |
+
+---
+
+## 9. FEATURE 6: NEEDS SYSTEM + BANDIT VILLAGES
+
+### 9.1 Description
+Villagers have individual and collective needs. Failure leads to decline and potential bandit conversion.
+
+### 9.2 Individual Villager Needs Hierarchy
+
+(Maslow-style, each layer requires the one below)
+
+| Layer | Need | Satisfied By | Consequence of Deprivation |
+|-------|------|--------------|---------------------------|
+| **Physiological** | Food | Eating from village stock | Starvation -> Death |
+| **Physiological** | Water | Drinking (if modded) | Thirst -> Debuffs |
+| **Physiological** | Sleep | Bed access, night cycle | Sleep deprivation -> Slowdown |
+| **Safety** | Shelter | Living in structure | Exposure -> Sickness |
+| **Safety** | Security | Guard presence, walls | Fear -> Reduced efficiency |
+| **Social** | Community | Interaction with villagers | Loneliness -> Depression |
+| **Social** | Entertainment | Tavern visits, music | Boredom -> Unhappiness |
+| **Esteem** | Purpose | Having assigned profession | Resentment |
+| **Esteem** | Recognition | Reputation, titles | Low morale |
+| **Self-Actualization** | Growth | Learning, promotions | Leaves village |
+
+### 9.3 Decline States
+
+Healthy Village
+    -> Food shortage OR Happiness < 50%
+Discontent (Warning state)
+    - Slower work rates
+    - Villagers complain (chat messages)
+    -> Continued shortage OR Security drops
+Unrest (Dangerous state)
+    - Emigration (villagers leave)
+    - Crimes increase (thefts)
+    - Reduced trade efficiency
+    -> Severe conditions maintained
+Bandit Conversion (Catastrophic)
+    - Remaining villagers become hostile
+    - Village converts to bandit camp
+    - Attacks traders and other villages
+    - Can be reclaimed through conquest
+
+### 9.4 Acceptance Criteria
+
+| ID | Criteria |
+|----|----------|
+| NEEDS-01 | Individual villagers show need indicators (particles/icons) |
+| NEEDS-02 | Starvation causes death (verifiable through testing) |
+| NEEDS-03 | Village converts to bandits when conditions met (automated) |
+| NEEDS-04 | Reclaiming bandit village is possible through combat |
+| NEEDS-05 | Happiness affects work efficiency (speed variance visible) |
+| NEEDS-06 | Migration events occur (villagers leave for better villages) |
+
+---
+
+## 10. TECHNICAL ARCHITECTURE
+
+### 10.1 Data Layer
+
+**Primary Storage: SQLite**
+```
+Database: world/data/villagecraft.db
+
+Tables:
+- villages (id, name, x, y, z, nation_id, happiness, resources)
+- villagers (id, village_id, profession, level, happiness, hunger)
+- player_reputation (player_uuid, village_id, score)
+- inter_village_rep (village_a, village_b, score)
+- tech_tree (world_id, tech_id, unlocked, points)
+- quests (player_uuid, quest_id, progress, completed)
+- production (source, dest, item, quantity, status)
+
+NBT Backup:
+- Critical state mirrored in WorldSavedData for recovery
 ```
 
----
+**Rationale:** SQLite handles complex queries, scales better than NBT for large worlds.
 
-### System 4: Quest/Mission System
+### 10.2 Performance Targets
 
-#### Goal
-Provide structured goals that teach mechanics and reward progression while offering infinite replayability through procedural content.
-
-#### Inputs & Outputs
-
-| Input | Type | Source |
-|-------|------|--------|
-| trigger_check | Event | Block place, item craft, reputation change |
-| daily_reset | Timestamp | Server clock |
-| available_pool | List<Quest> | Quest registry |
-
-| Output | Type | Trigger |
-|--------|------|---------|
-| active_quests | List<QuestInstance> | Player acceptance |
-| quest_completion | Event | Objective met |
-| rewards | ItemStack[] + rep + research | Completion |
-
-#### Acceptance Criteria
-
-- [ ] Story Quests: Fixed sequence (10 quests) teaching all systems
-- [ ] Daily Quests: Procedural (3 available, 1 accepted per day)
-- [ ] Village Requests: Contextual (current need generates quest)
-- [ ] Chain Quests: Multi-step with checkpoints
-- [ ] Quest board item/block for village placement
-- [ ] All quests show: objective tracker, rewards, timeout
-- [ ] Quest failure consequences (reputation loss, resource drain)
-
-#### Dependencies
-- **Requires**: All other systems (quests reference mechanics)
-- **Required By**: Reputation (quest rewards are primary rep source)
-
-#### Technical Notes
-
-**Quest Types**:
-1. **Gather**: Bring X items to village (reputation)
-2. **Craft**: Create specific enhanced item (tutorial)
-3. **Escort**: Protect merchant caravan (combat)
-4. **Research**: Contribute to village tech (progression)
-5. **Diplomacy**: Courier to other village (politics system)
-
-**Daily Quest Generation**:
-```java
-public Quest generateDaily(VillageData village) {
-    // Weighted random based on village needs
-    if (village.getFoodStock() < threshold) return new FoodGatherQuest();
-    if (village.getHappiness() < threshold) return new FestivalQuest();
-    return new TradeVolumeQuest();
-}
-```
+| Metric | Target | Worst Case |
+|--------|--------|------------|
+| Villagers ticked | <50 per frame | Batch over multiple frames |
+| Database reads | 1/sec cached | Per-village cache |
+| Memory per village | <10mb | Compress NBT |
+| World load time | <5s | Lazy load villages |
 
 ---
 
-### System 5: Autonomous NPC Villages + Inter-Village Politics
+## 11. PHASES & MILESTONES
 
-#### Goal
-Create living world where NPC villages evolve independently and form relationships creating emergent geopolitics.
+### Phase 1: Foundation (Months 1-2)
+**Goals:** Fix current bugs, establish core loop
+**Features:**
+- AI tick implementation (villagers work)
+- Data persistence (SQLite integration)
+- Worker profession fully functional
+- Basic needs (food only)
 
-#### Inputs & Outputs
+**Deliverables:**
+- Playable prototype with working villagers
+- Save/load functional
+- One complete profession chain
 
-| Input | Type | Source |
-|-------|------|--------|
-| tick_update | Scheduled event | Server tick (daily)
-| resource_survey | Biome scan | Chunk generation / exploration |
-| village_relations | Map<VillageID, Relation> | Diplomatic events |
+### Phase 2: Economy (Months 3-4)
+**Goals:** Working production and trade
+**Features:**
+- Crafting chains (3-step minimum)
+- Transport systems (haulers)
+- Basic reputation system
+- Enhanced items (2 tiers)
 
-| Output | Type | Trigger |
-|--------|------|---------|
-| village_expansion | Block placement | Growth threshold |
-| caravan_spawn | Entity spawn | Trade agreement active |
-| raid_spawn | Entity spawn | Conflict threshold |
-| treaty_offer | Event | Relation threshold positive |
+**Deliverables:**
+- Production flow: Miner -> Smelter -> Blacksmith -> Tool
+- Player can build and manage a village
 
-#### Acceptance Criteria
+### Phase 3: Progression (Months 5-6)
+**Goals:** Content and depth
+**Features:**
+- Tech/Research system (1 full branch)
+- Mission system (Hub 1-2)
+- Player reputation complete
+- 10 professions fully implemented
 
-- [ ] NPC villages spawn in unexplored chunks (configurable rate)
-- [ ] Villages auto-grow buildings from "blueprint pool" based on tech
-- [ ] Diplomatic states: Unknown → Neutral → Friendly → Allied OR Hostile → War
-- [ ] Trade routes visualize with caravan entities (cosmetic, not physical transport)
-- [ ] Villages can merge (Alliance) or destroy (War)
-- [ ] Bandit villages spawn from failed villages (see System 6)
-- [ ] Player can broker peace/war between NPC villages (diplomat role)
+**Deliverables:**
+- Meaningful progression arc
+- Player can reach Hub 2
+- Technology unlocks content
 
-#### Dependencies
-- **Requires**: Village Lifecycle (all village state)
-- **Required By**: Quest System (diplomacy quests)
+### Phase 4: World Simulation (Months 7-9)
+**Goals:** Living world
+**Features:**
+- Autonomous villages (3+ types)
+- Inter-village politics
+- Needs system complete
+- Bandit conversion working
+- Full profession roster (40+)
 
-#### Technical Notes
-
-**Simulation Depth**:
-- Unloaded chunks: Abstracted simulation (X% growth per day, flat calculation)
-- Loaded chunks: Full simulation with entities
-
-**Diplomacy State Machine**:
-```java
-public enum DiplomaticStatus {
-    UNKNOWN,      // No contact
-    NEUTRAL,      // Aware, no interaction
-    FRIENDLY,     // Trade active
-    ALLIED,       // Military aid, shared research
-    HOSTILE,      // Trade embargo
-    WAR,          // Raiders spawn
-    SUBJUGATED    // One village absorbed
-}
-```
-
----
-
-### System 6: Needs-Based Village Lifecycle
-
-#### Goal
-Create dynamic simulation where village success depends on resource balance, creating challenge for player management and consequences for neglect.
-
-#### Inputs & Outputs
-
-| Input | Type | Source |
-|-------|------|--------|
-| consumption_rate | Map<Resource, float> | Per-villager per-day |
-| production_rate | Map<Resource, float> | Work orders + buildings |
-| security_level | float | Guards + fortifications |
-
-| Output | Type | Trigger |
-|--------|------|---------|
-| happiness | float (-100 to 100) | Calculated from needs |
-| growth_speed | float | Positive happiness |
-| decline_speed | float | Negative happiness |
-| village_state | Enum | Thresholds |
-| emigration | Event | Critical unhappiness |
-
-#### Acceptance Criteria
-
-- [ ] 4 Core Needs tracked: Food, Shelter, Security, Luxuries
-- [ ] Each need has consumption (villager count) and production (jobs/buildings)
-- [ ] Happiness calculated from needs fulfillment (0-100 scale)
-- [ ] Growth: New villager spawn every X days if happiness > 75
-- [ ] Decline: Villagers leave if happiness < 25 for 5 days
-- [ ] Critical: At happiness 0 for 10 days → Village converts to Bandit Camp
-- [ ] Bandit villages persistently hostile, spawn raiders to other villages
-- [ ] Player can intervene to reverse decline (emergency food, quests)
-
-#### Dependencies
-- **Requires**: Automation Loops (production feeds needs)
-- **Requires**: Technology (buildings improve production)
-- **Required By**: Inter-Village Politics (failed villages become bandits)
-
-#### Technical Notes
-
-**Daily Calculation** (run at sleep/wake cycle):
-```java
-public void dailyUpdate() {
-    // Consumption
-    float foodNeed = population * FOOD_PER_VILLAGER;
-    float foodSurplus = foodStock - foodNeed;
-    
-    // Production
-    float foodIncome = getActiveFarmers() * FARMER_YIELD;
-    
-    // Net
-    foodStock = Math.min(MAX_FOOD, foodStock + foodSurplus + foodIncome);
-    
-    // Happiness from fulfillment ratio
-    float foodHappiness = Math.min(1.0f, foodStock / (foodNeed * 3)); // 3 day buffer
-    
-    // Weighted average of all needs
-    happiness = (foodHappiness * 0.4f) + (shelter * 0.2f) + (security * 0.2f) + (luxury * 0.2f);
-    
-    // Threshold checks
-    if (happiness < BANDIT_THRESHOLD && daysBelowZero > 10) {
-        convertToBanditCamp();
-    }
-}
-```
+**Deliverables:**
+- v1.0 Release candidate
+- All 6 feature systems operational
+- Balance passes complete
+- Documentation complete
 
 ---
 
-## 4. Implementation Roadmap
+## 12. RELEASE CRITERIA SUMMARY
 
-### Phase 0: Foundation (2–3 weeks)
-**Goal**: Working Neoforge 1.20.1 build with base systems
-
-| Task | Est. Days | Deliverable |
-|------|-----------|-------------|
-| Port to Neoforge 1.20.1 | 3 | Builds without errors |
-| Create Village Data capability system | 4 | Data persists, syncs client-server |
-| Implement Registry wrappers | 2 | Blocks, Items, BlockEntities deferred |
-| Placeholder assets | 3 | 16x16 block textures (solid colors acceptable) |
-| Basic Village Center block | 3 | Block exists, opens GUI |
-
-**Blockers**: None. Foundation work.
-
----
-
-### Phase 1: Technology Tree + Research (3–4 weeks)
-**Goal**: Central progression system functional
-
-| Task | Est. Days | Deliverable |
-|------|-----------|-------------|
-| Tech tree JSON schema | 2 | Document, validate JSON |
-| Research Table block + GUI | 4 | Crafting-like interface for research |
-| Tech data persistence | 2 | Unlocked techs save/load |
-| Visual tech tree browser | 5 | Screen with tree layout, locked/unlocked |
-| 20 base technologies | 3 | JSON definitions |
-
-**Blockers**: Phase 0 complete.
+| Feature | Criteria | Status |
+|---------|----------|--------|
+| AI | 90%+ villagers active | [ ] |
+| Persistence | 0% data loss | [ ] |
+| Professions | 5+ full chains | [ ] |
+| Economy | Resource flows | [ ] |
+| Reputation | Player-village functional | [ ] |
+| Tech | 1 complete branch | [ ] |
+| Automation | 5-step chain works | [ ] |
+| Missions | Hub 1-2 playable | [ ] |
+| NPC Villages | 5+ types spawn | [ ] |
+| Politics | Alliances/wars work | [ ] |
+| Needs | Happiness system | [ ] |
+| Bandits | Conversion works | [ ] |
 
 ---
 
-### Phase 2: Reputation + Enhanced Items (2–3 weeks)
-**Goal**: Social progression layer active
+## 13. RISKS & MITIGATIONS
 
-| Task | Est. Days | Deliverable |
-|------|-----------|-------------|
-| Reputation capability | 2 | Per-village per-player tracking |
-| Reputation tier system | 2 | 5 tiers, threshold definition |
-| Enhanced item registry | 2 | Item classes with tier requirements |
-| Trade pool injection | 2 | Override vanilla trades based on rep |
-| 10 enhanced items | 3 | Weapons, tools, armor with visual distinction |
-
-**Blockers**: Phase 1 (some enhanced items need tech unlocked).
+| Risk | Likelihood | Impact | Mitigation |
+|------|------------|--------|------------|
+| SQLite performance issues | Medium | High | Caching layer, batch operations |
+| AI pathfinding bugs | High | Medium | Use vanilla pathfinding, test heavily |
+| Scope creep | High | Medium | Phase 1: only core professions |
+| Multiplayer sync issues | Medium | High | Server-authoritative, frequent testing |
 
 ---
 
-### Phase 3: Automation Loops (3–4 weeks)
-**Goal**: Production chains player-defined
+**PRD END**
 
-| Task | Est. Days | Deliverable |
-|------|-----------|-------------|
-| Work Order GUI | 4 | Drag-drop chain builder |
-| Profession assignment logic | 3 | Auto-assign available villagers |
-| Processing tick system | 4 | Time-based production |
-| Courier visual system | 2 | Rendered villagers walking (no pathfinding) |
-| 5 production buildings | 3 | Mill, Bakery, Smithy, etc. |
+This document serves as the authoritative specification for VillageCraft Option A development. All features described herein constitute the full vision scope. Changes require PRD update and stakeholder approval.
 
-**Blockers**: Phase 1 (some production needs tech).
-
----
-
-### Phase 4: Village Lifecycle (2 weeks)
-**Goal**: Simulation core operational
-
-| Task | Est. Days | Deliverable |
-|------|-----------|-------------|
-| Needs calculation | 3 | Daily food/security/happiness update |
-| Growth/decline mechanics | 2 | Villager spawn/leave logic |
-| Visual indicators | 2 | Village border markers, prosperity HUD |
-| Bandit conversion | 2 | Village type change, block replacement |
-
-**Blockers**: Phase 3 (production feeds needs).
-
----
-
-### Phase 5: Quest System (2 weeks)
-**Goal**: Structured gameplay objectives
-
-| Task | Est. Days | Deliverable |
-|------|-----------|-------------|
-| Quest data structure | 2 | JSON schema, Java classes |
-| Quest board block | 2 | GUI listing available quests |
-| Story quest chain (10) | 3 | Scripted with cutscenes/dialog |
-| Procedural daily quest generator | 2 | Weighted random from templates |
-
-**Blockers**: Phases 3-4 (quests reference production/reputation).
-
----
-
-### Phase 6: Inter-Village Politics (3–4 weeks)
-**Goal**: World simulation complete
-
-| Task | Est. Days | Deliverable |
-|------|-----------|-------------|
-| NPC village spawning | 3 | Configurable rate, biome checking |
-| Diplomacy state machine | 3 | Relations, treaties, war |
-| Caravan entities | 2 | Visible trade routes |
-| Raid/bandit spawn | 3 | Combat encounters |
-| Peace broker UI | 2 | Player-mediated conflict resolution |
-
-**Blockers**: Phase 4 (villages must have state to simulate).
-
----
-
-### Phase 7: Polish (2–3 weeks)
-**Goal**: Release-ready
-
-| Task | Est. Days |
-|------|-----------|
-| Localization (en_us.json) | 3 |
-| Particle effects | 2 |
-| Sound design | 2 |
-| Performance profiling | 3 |
-| Bugfix pass | 5 |
-
----
-
-## 5. Cross-System Interactions
-
-### Reputation × Technology
-- Some technologies require minimum village reputation with player
-- High reputation unlocks "Technology Sharing" (research speed boost)
-
-### Technology × Automation
-- Automation chain length gated by technology tier
-- Higher tech = faster processing, more parallel steps
-
-### Automation × Village Lifecycle
-- Production surplus feeds village growth
-- Production deficit causes starvation → decline
-- Automation chains can be optimized for specific needs (prioritize food vs. luxury)
-
-### Village Lifecycle × Inter-Village
-- Failed villages (happiness collapse) become bandit camps
-- Bandit camps raid other villages, affecting *their* happiness
-- Successful villages attract immigrants from declining villages
-
-### Quest × All Systems
-- Daily quests generated based on current village needs
-- "Produce 64 bread" → feeds automation system
-- "Reach Revered reputation" → reputation system
-- "Research Irrigation" → tech system
-
----
-
-## 6. Asset Requirements
-
-### Blocks (Estimated: 45)
-| Category | Count | Examples |
-|----------|-------|----------|
-| Production | 10 | Mill, Bakery, Smithy, Kiln, Brewery |
-| Research | 3 | Research Table, Library, University |
-| Housing | 8 | Small House, Large House, Manor |
-| Governance | 5 | Village Center, Embassy, Town Hall, Prison |
-| Defense | 6 | Guard Tower, Wall Segment, Gate |
-| Decorative | 13 | Statue, Well, Fountain, Flag |
-
-### Items (Estimated: 60)
-| Category | Count |
-|----------|-------|
-| Enhanced Weapons/Tools | 15 |
-| Profession Tokens | 12 |
-| Consumables (beer, etc.) | 8 |
-| Quest Items | 15 |
-| Crafting Ingredients | 10 |
-
-### Entities (Estimated: 8)
-- Courier villager (visual only)
-- Caravan merchant/llama
-- Bandit raider variants (3)
-- Village guard variants (2)
-
-### GUIs (Estimated: 12)
-- Village Center main
-- Tech tree browser
-- Research table
-- Work order builder
-- Quest board
-- Reputation viewer
-- Diplomacy status
-- Trade negotiation
-
----
-
-## 7. Learning Goals
-
-This project teaches the team:
-
-1. **Game Design**: Systems design, balancing, emergent gameplay
-2. **Java Development**: Neoforge modding, OOP patterns
-3. **Data-Driven Design**: JSON configs, registries, capability systems
-4. **Network Programming**: Client-server sync, packet handling
-5. **Asset Pipeline**: Blockbench, texture creation, sound integration
-6. **Project Management**: Phased development, dependency tracking
-
----
-
-## 8. Stretch Goals (Post-MVP)
-
-### High Value
-- **World Map**: Cartography table showing all discovered villages, trade routes
-- **Player Title System**: Earn titles ("Village Protector", "Trade Magnate") with gameplay affects
-- **Seasonal Events**: Harvest festival, winter survival challenges
-
-### Medium Value
-- **Village Specializations**: Mining town, farming commune, trade hub (affects building pool)
-- **Custom Structures**: Player-designed buildings added to village template pool
-- **Pets/Livestock**: Village animals with their own needs/produce
-
-### Low Priority
-- **Voice Acting**: Quest dialogue voice lines
-- **In-Game Wiki**: Guide book with lore
-
----
-
-## 9. Constraints & Limitations
-
-### Technical Limitations
-- **Chunk Loading**: Villages beyond render distance simulate abstractly (no entities)
-- **Entity Count**: Max 50 villagers per village (performance)
-- **Multiplayer**: All data stored server-side, synced on request
-- **Compatibility**: Avoid mixins where possible (fragile), prefer events/capabilities
-
-### Design Limitations
-- **No Chunk Claiming**: Villages expand naturally, don't prevent other players building
-- **No Forced Protection**: Player can still attack villagers (reputation consequence)
-- **No Global Chat**: Quests use books/letters, not floating text
-
----
-
-## 10. Testing Strategy
-
-### Unit Tests (where applicable)
-- Village data serialization/deserialization
-- Reputation calculation formulas
-- Technology prerequisite validation
-
-### Integration Tests
-- Full chain: Quest → Reputation → Tech → Automation → Growth
-- Multiplayer sync: Two players, one village
-
-### Manual QA Checklist
-- [ ] New village spawns, baseline needs met
-- [ ] Player completes quest → reputation increases → new trades
-- [ ] Research completes → building unlocks
-- [ ] Production chain runs without intervention
-- [ ] Village exceeds capacity → happiness drops → emigration
-- [ ] Neglected village converts → bandit raids spawn
-
----
-
-## 11. Reference Mods
-
-For implementation patterns:
-- **MineColonies** (village building/survival)
-- **Thaumcraft** (tech tree browser design)
-- **Tinkers' Construct** ( crafting stations with GUIs)
-- **Create** (visual automation chains - aspirational)
-
----
-
-## Appendix A: Glossary
-
-- **Capability**: Forge/Neoforge system for attaching data to entities/block entities
-- **DeferredRegister**: Registration pattern for mod content
-- **Point of Interest (POI)**: Minecraft system for villager job sites
-- **Tech Tree**: Hierarchical unlock system
-- **Work Order**: Player-defined production task
-
----
-
-## Appendix B: File Structure
-
-```
-src/main/java/com/villagecraft/
-├── VillageCraft.java           # Main mod class
-├── api/                        # Public API for other mods
-├── capabilities/               # Data attachment system
-│   ├── reputation/
-│   ├── village_data/
-│   └── technology/
-├── block/                      # Block definitions
-├── entity/                     # Villager AI, caravan, bandit
-├── gui/                        # Screen implementations
-├── item/                       # Item definitions
-├── network/                    # Packet definitions
-├── quests/                     # Quest system
-├── village/                    # Village data, lifecycle
-└── util/                       # Helper classes
-
-src/main/resources/
-├── assets/villagecraft/        # Textures, models, sounds
-├── data/villagecraft/          # Recipes, advancements, tags
-├── META-INF/
-│   └── mods.toml               # Mod metadata
-└── pack.mcmeta
-```
-
----
-
-*End of Document — Ready for Review*
+Prepared by: Spock (CTO, Wembassy)
+Date: March 11, 2026
